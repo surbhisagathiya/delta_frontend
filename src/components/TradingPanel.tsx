@@ -2,13 +2,15 @@ import { Grid, Box, TextField, MenuItem } from "@mui/material";
 import LiveTickers from "./LiveTickers";
 import Positions from "./Positions";
 import OpenOrders from "./OpenOrders";
-import {  useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchOpenOrders,
   fetchPositions,
   fetchTicker,
 } from "../reducer/deltaSlice";
+import { updateLeverageData } from "../reducer/settingsSlice";
+import { useToast } from "../context/ToastContext";
 
 const symbols = [
   { label: "ETHUSD", value: "ETHUSD" },
@@ -18,6 +20,7 @@ const symbols = [
 
 const TradingPanel = () => {
   const dispatch = useDispatch<any>();
+  const { toast } = useToast();
   const [selectedSymbol, setSelectedSymbol] = useState("ETHUSD"); // default
   const [selectedticker, setSelectedTicker] = useState<any>(null);
 
@@ -49,6 +52,16 @@ const TradingPanel = () => {
     }
   }, [ticker, selectedSymbol]);
 
+  // update leverage
+  const onLeverageUpdate = async (newLev: number) => {
+    try {
+      const result = await dispatch(updateLeverageData(newLev)).unwrap();
+      toast(result.message, "success");
+    } catch (err) {
+      console.error("Failed to update leverage:", err);
+    }
+  };
+
   return (
     <Grid
       container
@@ -77,7 +90,8 @@ const TradingPanel = () => {
       <Grid sx={{ flex: 1 }}>
         <LiveTickers
           tickers={ticker || []}
-          defaultSymbol={selectedticker?.symbol || selectedSymbol}
+          onLeverageUpdate={onLeverageUpdate}
+          selectedticker={selectedticker}
         />
       </Grid>
 

@@ -14,6 +14,7 @@ import { useEffect } from "react";
 interface Account {
   name: string;
   apiKey?: string;
+  apiSecret?: string;
 }
 
 interface Props {
@@ -38,10 +39,12 @@ const AccountDialog = ({
     initialValues: {
       name: initialData?.name || "",
       apiKey: initialData?.apiKey || "",
+      apiSecret: initialData?.apiSecret || "",
     },
     validationSchema: Yup.object({
       name: Yup.string().required("Account name is required"),
       apiKey: Yup.string().required("API Key is required"),
+      apiSecret: Yup.string().required("API Secret is required"),
     }),
     onSubmit: async (values) => {
       await onSave(values);
@@ -81,6 +84,19 @@ const AccountDialog = ({
           size="small"
         
         />
+
+        <TextField
+          fullWidth
+          label="API Secret"
+          name="apiSecret"
+          value={formik.values.apiSecret}
+          onChange={formik.handleChange}
+          error={formik.touched.apiSecret && Boolean(formik.errors.apiSecret)}
+          helperText={formik.touched.apiSecret && formik.errors.apiSecret}
+          sx={{ mt: 2 }}
+          size="small"
+        />
+
       </DialogContent>
 
       <DialogActions>

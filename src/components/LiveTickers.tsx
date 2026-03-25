@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -16,6 +16,8 @@ import {
   Button,
   TextField,
 } from "@mui/material";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchLeverageData } from "../reducer/settingsSlice";
 
 interface Ticker {
   symbol: string;
@@ -33,24 +35,49 @@ interface LiveTickersProps {
   ask?: number;
   leverage?: number;
   onLeverageUpdate?: (newLev: number) => void; // callback
-  defaultSymbol?: string; // for highlighting
+  selectedticker?: any | null; // pass selected ticker for leverage display
 }
 
 const LiveTickers = ({
   tickers = [],
   bid = 0,
   ask = 0,
-  leverage = 15,
   onLeverageUpdate,
-  defaultSymbol = "ETHUSD",
+  selectedticker,
 }: LiveTickersProps) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [levValue, setLevValue] = useState(leverage);
+  const [levValue, setLevValue] = useState(0);
+  const [selectedSymbol, setSelectedSymbol] = useState("ETHUSD");
+  const [currentBid, setCurrentBid] = useState(bid);
+  const [currentAsk, setCurrentAsk] = useState(ask);
+
+  const dispatch = useDispatch<any>();
+
+  //usesector
+  const { data: leverageData } = useSelector((state: any) => state.settings);
+  console.log("selectedticker", selectedticker);
+
+  useEffect(() => {
+    dispatch(fetchLeverageData());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (leverageData?.leverage) setLevValue(leverageData.leverage);
+  }, [leverageData]);
+
+  useEffect(() => {
+    if (selectedticker) {
+      setCurrentBid(Number(selectedticker.bid));
+      setCurrentAsk(Number(selectedticker.ask));
+    }
+  }, [selectedticker]);
 
   const handleSave = () => {
     onLeverageUpdate?.(levValue);
     setIsEditing(false);
   };
+
+  console.log(leverageData);
 
   return (
     <Card sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
@@ -72,8 +99,8 @@ const LiveTickers = ({
                   color: "grey.300",
                 }}
               >
-                <Typography>BID {bid}</Typography>
-                <Typography>ASK {ask}</Typography>
+                <Typography>BID {currentBid}</Typography>
+                <Typography>ASK {currentAsk}</Typography>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                   <Typography>LEV</Typography>
                   {isEditing ? (
@@ -137,9 +164,28 @@ const LiveTickers = ({
                 </TableRow>
               ) : (
                 tickers?.map((ticker, index) => (
-                  <TableRow key={index} 
-                   selected={ticker.symbol === defaultSymbol} 
-                   hover>
+                  <TableRow
+                    key={index}
+                    selected={ticker.symbol === selectedSymbol}
+                    hover
+                    onMouseEnter={() => {
+                      setCurrentBid(Number(ticker.bid));
+                      setCurrentAsk(Number(ticker.ask));
+                    }}
+                    onMouseLeave={() => {
+                      // revert to the previously selected symbol
+                      const selectedTicker = tickers.find(
+                        (t) => t.symbol === selectedSymbol,
+                      );
+                      if (selectedTicker) {
+                        setCurrentBid(Number(selectedTicker.bid));
+                        setCurrentAsk(Number(selectedTicker.ask));
+                      }
+                    }}
+                    onClick={() => {
+                      setSelectedSymbol(ticker.symbol);
+                    }}
+                  >
                     <TableCell sx={{ color: "grey.100" }}>
                       {ticker.symbol}
                     </TableCell>

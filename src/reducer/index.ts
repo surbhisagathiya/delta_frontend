@@ -3,6 +3,7 @@ import authReducer from "./authSlice";
 import tradeReducer from "./tradeSlice";
 import userReducer from "./userSlice";
 import deltaReducer from "./deltaSlice";
+import settingsReducer from "./settingsSlice";
 
 export const store = configureStore({
   reducer: {
@@ -10,6 +11,7 @@ export const store = configureStore({
     trade: tradeReducer,
     user: userReducer,
     delta: deltaReducer,
+    settings: settingsReducer,
   },
 });
 
