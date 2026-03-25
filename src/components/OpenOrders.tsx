@@ -40,7 +40,7 @@ const OpenOrders = ({ orders = [] }: OpenOrdersProps) => {
             </TableHead>
 
             <TableBody>
-              {orders.length === 0 ? (
+              {orders?.length === 0 ? (
                 <TableRow>
                   <TableCell
                     colSpan={5}
@@ -50,7 +50,7 @@ const OpenOrders = ({ orders = [] }: OpenOrdersProps) => {
                   </TableCell>
                 </TableRow>
               ) : (
-                orders.map((order: any) => (
+                orders?.map((order: any) => (
                   <TableRow key={order.id} hover>
                     <TableCell sx={{ color: "grey.100" }}>
                       {order.id}

@@ -33,6 +33,7 @@ interface LiveTickersProps {
   ask?: number;
   leverage?: number;
   onLeverageUpdate?: (newLev: number) => void; // callback
+  defaultSymbol?: string; // for highlighting
 }
 
 const LiveTickers = ({
@@ -41,6 +42,7 @@ const LiveTickers = ({
   ask = 0,
   leverage = 15,
   onLeverageUpdate,
+  defaultSymbol = "ETHUSD",
 }: LiveTickersProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [levValue, setLevValue] = useState(leverage);
@@ -83,7 +85,11 @@ const LiveTickers = ({
                         onChange={(e) => setLevValue(Number(e.target.value))}
                         sx={{ width: 60 }}
                       />
-                      <Button size="small" variant="contained" onClick={handleSave}>
+                      <Button
+                        size="small"
+                        variant="contained"
+                        onClick={handleSave}
+                      >
                         Save
                       </Button>
                     </>
@@ -122,15 +128,24 @@ const LiveTickers = ({
             <TableBody>
               {tickers.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={4} sx={{ textAlign: "center", color: "grey.300" }}>
+                  <TableCell
+                    colSpan={4}
+                    sx={{ textAlign: "center", color: "grey.300" }}
+                  >
                     Waiting for data...
                   </TableCell>
                 </TableRow>
               ) : (
-                tickers.map((ticker) => (
-                  <TableRow key={ticker.symbol} hover>
-                    <TableCell sx={{ color: "grey.100" }}>{ticker.symbol}</TableCell>
-                    <TableCell sx={{ color: "grey.100" }}>{ticker.last}</TableCell>
+                tickers?.map((ticker, index) => (
+                  <TableRow key={index} 
+                   selected={ticker.symbol === defaultSymbol} 
+                   hover>
+                    <TableCell sx={{ color: "grey.100" }}>
+                      {ticker.symbol}
+                    </TableCell>
+                    <TableCell sx={{ color: "grey.100" }}>
+                      {ticker.last}
+                    </TableCell>
                     <TableCell
                       sx={{
                         color:
@@ -141,7 +156,9 @@ const LiveTickers = ({
                     >
                       {ticker.changePercent}%
                     </TableCell>
-                    <TableCell sx={{ color: "grey.100" }}>{ticker.mark}</TableCell>
+                    <TableCell sx={{ color: "grey.100" }}>
+                      {ticker.mark}
+                    </TableCell>
                   </TableRow>
                 ))
               )}

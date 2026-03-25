@@ -79,13 +79,14 @@ const AccountManage: React.FC<AccountManageProps> = ({
       </Typography>
       <TextField
         fullWidth
-        placeholder="Enter account name"
+        label="Enter account name"
         name="accountname"
+        size="small"
         value={formik.values.accountname}
         onChange={formik.handleChange}
         error={formik.touched.accountname && Boolean(formik.errors.accountname)}
         helperText={formik.touched.accountname && formik.errors.accountname}
-        sx={{ mb: 2 }}
+        // sx={{ mb: 2 }}
       />
 
       {/* API Key */}
@@ -94,13 +95,14 @@ const AccountManage: React.FC<AccountManageProps> = ({
       </Typography>
       <TextField
         fullWidth
-        placeholder="Enter API Key"
+        label="Enter API Key"
         name="apiKey"
         value={formik.values.apiKey}
         onChange={formik.handleChange}
         error={formik.touched.apiKey && Boolean(formik.errors.apiKey)}
         helperText={formik.touched.apiKey && formik.errors.apiKey}
-        sx={{ mb: 2 }}
+        // sx={{ mb: 2 }}
+
       />
 
       {/* API Secret */}

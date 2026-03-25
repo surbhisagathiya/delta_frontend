@@ -412,7 +412,7 @@ const EnhancedAccountsPanel = () => {
                 size="small"
                 startIcon={<Add />}
                 onClick={() => {
-                  setSelectedUser(null); // important for add mode
+                  setSelectedUser(null);
                   setOpen(true);
                 }}
               >
@@ -423,9 +423,11 @@ const EnhancedAccountsPanel = () => {
             <TextField
               size="small"
               placeholder="Search users..."
+              name="search-user"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               fullWidth
+              autoComplete="off"  
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">

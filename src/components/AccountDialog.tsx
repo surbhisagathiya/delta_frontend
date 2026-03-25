@@ -67,6 +67,7 @@ const AccountDialog = ({
           error={formik.touched.name && Boolean(formik.errors.name)}
           helperText={formik.touched.name && formik.errors.name}
           sx={{ mb: 2, mt: 1 }}
+          size="small"
         />
 
         <TextField
@@ -77,6 +78,8 @@ const AccountDialog = ({
           onChange={formik.handleChange}
           error={formik.touched.apiKey && Boolean(formik.errors.apiKey)}
           helperText={formik.touched.apiKey && formik.errors.apiKey}
+          size="small"
+        
         />
       </DialogContent>
 

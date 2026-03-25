@@ -79,6 +79,7 @@ const UserDialog = ({
           error={formik.touched.name && Boolean(formik.errors.name)}
           helperText={formik.touched.name && formik.errors.name}
           sx={{ mb: 2, mt: 1 }}
+          size="small"
         />
 
         <TextField
@@ -90,6 +91,7 @@ const UserDialog = ({
           error={formik.touched.email && Boolean(formik.errors.email)}
           helperText={formik.touched.email && formik.errors.email}
           sx={{ mb: 2 }}
+          size="small"
         />
 
         <TextField
@@ -101,6 +103,8 @@ const UserDialog = ({
           onChange={formik.handleChange}
           error={formik.touched.password && Boolean(formik.errors.password)}
           helperText={formik.touched.password && formik.errors.password}
+          size="small"
+          autoComplete="password"
         />
       </DialogContent>
 

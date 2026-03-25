@@ -6,9 +6,8 @@ import {
   Typography,
   Box,
   TextField,
-  MenuItem,
-  Button,
   Stack,
+  Button,
   Grid,
   TableContainer,
   Table,
@@ -21,18 +20,13 @@ import { useState } from "react";
 
 interface PositionsProps {
   positions?: any[];
+  symbol: string; // now passed from parent
 }
 
-const symbols = [
-  { label: "ETHUSD", value: "ETHUSD" },
-  { label: "BTCUSD", value: "BTCUSD" },
-  { label: "PAXGUSD", value: "PAXGUSD" },
-];
-
-const Positions = ({ positions = [] }: PositionsProps) => {
-  const [symbol, setSymbol] = useState("ETHUSD");
-  const [slPrice, setSlPrice] = useState("");
-  const [tpPrice, setTpPrice] = useState("");
+const Positions = ({ positions = [], symbol }: PositionsProps) => {
+  const [slPrice, setSlPrice] = useState<string>("");
+  const [tpPrice, setTpPrice] = useState<string>("");
+  console.log("positions", positions);
 
   return (
     <Card sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
@@ -42,7 +36,7 @@ const Positions = ({ positions = [] }: PositionsProps) => {
         title={
           <Grid container alignItems="center" justifyContent="space-between">
             <Grid>
-              <Typography variant="h6">positions</Typography>
+              <Typography variant="h6">Positions — {symbol}</Typography>
             </Grid>
             <Grid>
               <Box
@@ -55,38 +49,23 @@ const Positions = ({ positions = [] }: PositionsProps) => {
                 }}
               >
                 <Button size="small" variant="outlined">
-                  close %
+                  Close %
                 </Button>
               </Box>
             </Grid>
           </Grid>
         }
       />
+
       <Divider sx={{ borderColor: "grey.800" }} />
 
       {/* Global Limits Row */}
       <Box sx={{ p: 2, display: "flex", flexDirection: "row", gap: 2 }}>
         <Typography sx={{ fontWeight: 500, alignContent: "center" }}>
-          Global Limits :{" "}
+          Global Limits:
         </Typography>
 
         <Stack direction="row" spacing={2}>
-          {/* Symbol */}
-          <TextField
-            select
-            label="Symbol"
-            size="small"
-            value={symbol}
-            onChange={(e) => setSymbol(e.target.value)}
-            sx={{ minWidth: 120 }}
-          >
-            {symbols.map((sym) => (
-              <MenuItem key={sym.value} value={sym.value}>
-                {sym.label}
-              </MenuItem>
-            ))}
-          </TextField>
-
           {/* SL Price */}
           <TextField
             label="SL Price"
@@ -128,8 +107,9 @@ const Positions = ({ positions = [] }: PositionsProps) => {
                 <TableCell align="right">UPNL</TableCell>
               </TableRow>
             </TableHead>
+
             <TableBody>
-              {positions.length === 0 ? (
+              {positions?.length === 0 ? (
                 <TableRow>
                   <TableCell
                     colSpan={4}
@@ -139,26 +119,26 @@ const Positions = ({ positions = [] }: PositionsProps) => {
                   </TableCell>
                 </TableRow>
               ) : (
-                positions.map((position) => (
-                  <TableRow key={position.symbol} hover>
+                positions?.map((position, index) => (
+                  <TableRow key={index} hover>
                     <TableCell sx={{ color: "grey.100" }}>
                       {position.symbol}
                     </TableCell>
                     <TableCell sx={{ color: "grey.100" }}>
-                      {position.last}
+                      {position.size}
                     </TableCell>
                     <TableCell
                       sx={{
                         color:
-                          position.changePercent >= 0
+                          position.entryPrice >= 0
                             ? "success.main"
                             : "error.main",
                       }}
                     >
-                      {position.changePercent}%
+                      {position.entryPrice}
                     </TableCell>
                     <TableCell sx={{ color: "grey.100" }}>
-                      {position.mark}
+                      {position.upnl}
                     </TableCell>
                   </TableRow>
                 ))
