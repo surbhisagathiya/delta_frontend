@@ -1,14 +1,13 @@
 import {
   Card,
   CardContent,
-  CardHeader,
-  Divider,
   Typography,
   Box,
   TextField,
   Stack,
   Button,
-  Grid,
+  Select,
+  MenuItem,
   TableContainer,
   Table,
   TableHead,
@@ -20,107 +19,131 @@ import { useState } from "react";
 
 interface PositionsProps {
   positions?: any[];
-  symbol: string; // now passed from parent
+  symbol: string;
+  symbolsList?: string[]; // optional list of symbols for dropdown
 }
 
-const Positions = ({ positions = [], symbol }: PositionsProps) => {
+const Positions = ({
+  positions = [],
+  // symbol,
+  symbolsList = [],
+}: PositionsProps) => {
   const [slPrice, setSlPrice] = useState<string>("");
   const [tpPrice, setTpPrice] = useState<string>("");
-  console.log("positions", positions);
+  const [selectedSymbol, setSelectedSymbol] = useState<string>("");
+
+  // useEffect(() => {
+  //   setSelectedSymbol(symbol);
+  // }, [symbol]);
+
+  const applyToAll = () => {
+    console.log("Apply SL:", slPrice, "TP:", tpPrice, "to all positions");
+    // TODO: implement apply logic
+  };
 
   return (
-    <Card sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      {/* Card Header */}
-      <CardHeader
-        sx={{ pb: 1 }}
-        title={
-          <Grid container alignItems="center" justifyContent="space-between">
-            <Grid>
-              <Typography variant="h6">Positions — {symbol}</Typography>
-            </Grid>
-            <Grid>
-              <Box
-                sx={{
-                  display: "flex",
-                  gap: 2,
-                  alignItems: "center",
-                  fontSize: 12,
-                  color: "grey.300",
-                }}
-              >
-                <Button size="small" variant="outlined">
-                  Close %
-                </Button>
-              </Box>
-            </Grid>
-          </Grid>
-        }
-      />
-
-      <Divider sx={{ borderColor: "grey.800" }} />
-
+    <Card
+      sx={{
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        bgcolor: "background.paper",
+      }}
+    >
       {/* Global Limits Row */}
-      <Box sx={{ p: 2, display: "flex", flexDirection: "row", gap: 2 }}>
-        <Typography sx={{ fontWeight: 500, alignContent: "center" }}>
-          Global Limits:
-        </Typography>
+      <Box
+        sx={{
+          p: 2,
+          display: "flex",
+          flexDirection: { xs: "column", sm: "row" },
+          gap: 2,
+          alignItems: { xs: "flex-start", sm: "center" },
+          flexWrap: "wrap",
+          backgroundColor: "#1E293B", // subtle background for limits
+          borderRadius: 1,
+        }}
+      >
+        <Typography sx={{ fontWeight: 600 }}>Global Limits:</Typography>
 
-        <Stack direction="row" spacing={2}>
-          {/* SL Price */}
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ flexWrap: "wrap", gap: 1, alignItems: "center" }}
+        >
+          <Select
+            size="small"
+            value={selectedSymbol}
+            onChange={(e) => setSelectedSymbol(e.target.value)}
+            sx={{ minWidth: 120 }}
+            displayEmpty
+            renderValue={(selected) =>
+              selected === "" ? <em>Select Symbol</em> : selected
+            }
+          >
+            {symbolsList.map((sym, idx) => (
+              <MenuItem key={idx} value={sym}>
+                {sym}
+              </MenuItem>
+            ))}
+          </Select>
+
           <TextField
             label="SL Price"
             type="number"
             size="small"
             value={slPrice}
             onChange={(e) => setSlPrice(e.target.value)}
-            sx={{ maxWidth: 100 }}
+            sx={{ width: 100 }}
           />
-
-          {/* TP Price */}
           <TextField
             label="TP Price"
             type="number"
             size="small"
             value={tpPrice}
             onChange={(e) => setTpPrice(e.target.value)}
-            sx={{ maxWidth: 100 }}
+            sx={{ width: 100 }}
           />
 
-          {/* Close Button */}
-          <Button variant="contained" color="error">
-            Close
+          <Button variant="outlined" onClick={applyToAll} size="small">
+            Apply to All
           </Button>
         </Stack>
       </Box>
 
-      <Divider sx={{ borderColor: "grey.800" }} />
-
-      {/* Card Content */}
-      <CardContent sx={{ pt: 2, flex: 1 }}>
+      {/* Positions Table */}
+      <CardContent
+        sx={{ flex: 1, p: 0, "&:last-child": { pb: 0 }, overflowX: "auto" }}
+      >
         <TableContainer sx={{ backgroundColor: "#0F172A" }}>
-          <Table size="small">
+          <Table size="small" stickyHeader>
             <TableHead>
               <TableRow>
-                <TableCell>Symbol</TableCell>
-                <TableCell align="right">Size</TableCell>
-                <TableCell align="right">Entry</TableCell>
-                <TableCell align="right">UPNL</TableCell>
+                <TableCell sx={{ color: "grey.100" }}>Symbol</TableCell>
+                <TableCell align="right" sx={{ color: "grey.100" }}>
+                  Size
+                </TableCell>
+                <TableCell align="right" sx={{ color: "grey.100" }}>
+                  Entry
+                </TableCell>
+                <TableCell align="right" sx={{ color: "grey.100" }}>
+                  UPNL
+                </TableCell>
               </TableRow>
             </TableHead>
 
             <TableBody>
-              {positions?.length === 0 ? (
+              {positions.length === 0 ? (
                 <TableRow>
                   <TableCell
                     colSpan={4}
-                    sx={{ textAlign: "center", color: "grey.300" }}
+                    sx={{ textAlign: "center", color: "grey.500" }}
                   >
                     Waiting for data...
                   </TableCell>
                 </TableRow>
               ) : (
-                positions?.map((position, index) => (
-                  <TableRow key={index} hover>
+                positions.map((position, idx) => (
+                  <TableRow key={idx} hover>
                     <TableCell sx={{ color: "grey.100" }}>
                       {position.symbol}
                     </TableCell>

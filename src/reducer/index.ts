@@ -4,6 +4,7 @@ import tradeReducer from "./tradeSlice";
 import userReducer from "./userSlice";
 import deltaReducer from "./deltaSlice";
 import settingsReducer from "./settingsSlice";
+import accountsReducer from "./accountSlice";
 
 export const store = configureStore({
   reducer: {
@@ -12,6 +13,7 @@ export const store = configureStore({
     user: userReducer,
     delta: deltaReducer,
     settings: settingsReducer,
+    accounts: accountsReducer,
   },
 });
 

@@ -4,15 +4,30 @@ import API from "../api/axios";
 
 interface UserState {
   data: any | null;
+  user: any | null;
   loading: boolean;
   error: string | null;
 }
 
 const initialState: UserState = {
   data: null,
+  user: null,
   loading: false,
   error: null,
 };
+
+//fetch login user data
+export const getMe = createAsyncThunk(
+  "user/me",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await API.get("/users/me");
+      return response.data.data;
+    } catch (err: any) {
+      return rejectWithValue(err.response?.data?.message || err.message);
+    }
+  },
+);
 
 // 1️⃣ Async thunk to fetch user info
 export const fetchUserData = createAsyncThunk(
@@ -112,6 +127,19 @@ const userSlice = createSlice({
         state.data = action.payload;
       })
       .addCase(fetchUsers.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      })
+      // get all login user data
+      .addCase(getMe.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getMe.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+      })
+      .addCase(getMe.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       });

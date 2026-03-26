@@ -47,7 +47,7 @@ const theme = createTheme({
   typography: {
     fontFamily:
       "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    fontSize: 14,
+    fontSize: 12,
   },
 
   components: {
